@@ -2,7 +2,7 @@
 
 **Documentation and live examples: https://andimon.github.io/francy/**
 
-The shared Phoenix UI of the Pi apps (whereabouts, tend, pi_todo, meal_prep, spotify_ex): one copy of the components, the page frame, the theme and the Penpot design, instead of one in every app.
+The shared Phoenix UI of my personal projects: one copy of the components, the page frame, the theme and the Penpot design, instead of one in every project.
 
 A library, not an app: no endpoint, routes or data. Each app passes in what is its own (its name, icon and links) and keeps its own pages.
 
