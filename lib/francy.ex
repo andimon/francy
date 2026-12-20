@@ -9,7 +9,7 @@ defmodule Francy do
     * `Francy.Layouts` - the page shell, flash group, theme toggle and theme script
 
   The styles are in `assets/css/francy.css`, which the app's `app.css` imports.
-  See the README for setting up an app.
+  See https://andimon.github.io/francy/ for setting up an app.
   """
 
   defmacro __using__(_opts) do
