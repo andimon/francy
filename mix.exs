@@ -1,7 +1,7 @@
 defmodule Francy.MixProject do
   use Mix.Project
 
-  @version "0.1.0"
+  @version "0.1.1"
 
   def project do
     [
@@ -46,6 +46,8 @@ defmodule Francy.MixProject do
        compile: false,
        depth: 1},
       {:lazy_html, ">= 0.1.0", only: :test},
+      # Builds the styles of the documentation site (site/build.exs).
+      {:tailwind, "~> 0.5", only: :dev, runtime: false},
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false}
     ]
   end

@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Francy - shared Phoenix UI for small apps</title>
+  <meta name="description" content="Francy: Phoenix LiveView components, a page frame, daisyUI themes and a Penpot design kit, shared by small self-hosted apps.">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body class="wiki">
+<div class="topbar"><a href="./" class="brand">Francy</a><nav><a href="#installation">Installation</a><a href="#components">Components</a><a href="https://github.com/andimon/francy">GitHub</a></nav></div>
+<main class="doc">
+<h1>Francy</h1>
+<p class="sub">From the Francy documentation</p>
+<div class="related"><strong>Related articles</strong><ul>
+  <li><a href="https://hexdocs.pm/phoenix_live_view/Phoenix.Component.html">Phoenix.Component</a></li>
+  <li><a href="https://daisyui.com/components/">daisyUI components</a></li>
+  <li><a href="https://heroicons.com">Heroicons</a></li>
+  <li><a href="https://penpot.app">Penpot</a></li>
+</ul></div>
+<p><strong>Francy</strong> is a small UI library for <a href="https://www.phoenixframework.org">Phoenix</a> LiveView apps. It holds what several apps would otherwise each copy: Phoenix's core components, a page frame with a navbar and theme toggle, a few more components (thumbnail, breadcrumb, photo picker), the light and dark <a href="https://daisyui.com">daisyUI</a> themes, <a href="https://heroicons.com">Heroicons</a>, and a <a href="https://penpot.app">Penpot</a> design kit drawn from the same parts.</p>
+<p>It was made for a family of self-hosted apps on a Raspberry Pi (whereabouts, tend, pi_todo, meal_prep, spotify_ex), but nothing in it knows about them. It is a library, not an app: no endpoint, routes, processes or data. Each app passes in what is its own, such as its name and links.</p>
+
+<div class="toc"><strong>Contents</strong><ol>
+  <li><a href="#installation"><span class="num">1</span> Installation</a><ol>
+    <li><a href="#dependency"><span class="num">1.1</span> Dependency</a></li>
+    <li><a href="#components-import"><span class="num">1.2</span> Components</a></li>
+    <li><a href="#styles"><span class="num">1.3</span> Styles</a></li>
+    <li><a href="#layout"><span class="num">1.4</span> Layout</a></li>
+    <li><a href="#cleanup"><span class="num">1.5</span> Removing the app's own copies</a></li></ol></li>
+  <li><a href="#configuration"><span class="num">2</span> Configuration</a></li>
+  <li><a href="#components"><span class="num">3</span> Components</a><ol>
+<li><a href="#button"><span class="num">3.1</span> Button</a></li>
+<li><a href="#input"><span class="num">3.2</span> Input</a></li>
+<li><a href="#header"><span class="num">3.3</span> Header</a></li>
+<li><a href="#table"><span class="num">3.4</span> Table</a></li>
+<li><a href="#list"><span class="num">3.5</span> List</a></li>
+<li><a href="#flash"><span class="num">3.6</span> Flash</a></li>
+<li><a href="#icon"><span class="num">3.7</span> Icon</a></li>
+<li><a href="#thumb"><span class="num">3.8</span> Thumbnail</a></li>
+<li><a href="#breadcrumb"><span class="num">3.9</span> Breadcrumb</a></li>
+<li><a href="#photo-picker"><span class="num">3.10</span> Photo picker</a></li>
+<li><a href="#theme-toggle"><span class="num">3.11</span> Theme toggle</a></li>
+  </ol></li>
+  <li><a href="#design"><span class="num">4</span> Design</a></li>
+  <li><a href="#development"><span class="num">5</span> Development</a></li>
+  <li><a href="#troubleshooting"><span class="num">6</span> Troubleshooting</a></li>
+  <li><a href="#see-also"><span class="num">7</span> See also</a></li>
+</ol></div>
+
+<h2 id="installation"><span class="num">1</span> Installation</h2>
+<p>Francy needs Phoenix 1.8 with LiveView 1.2 and Tailwind 4, as made by <code>mix phx.new</code>. It works with Elixir 1.18 and Erlang/OTP 27 or newer.</p>
+
+<h3 id="dependency"><span class="num">1.1</span> Dependency</h3>
+<p>Add Francy to <code>mix.exs</code>, pinned to a release tag, and remove the app's own <code>:heroicons</code> and <code>:daisyui</code>: Francy brings both, so their versions are set in one place.</p>
+<pre><code>{:francy, git: &quot;https://github.com/andimon/francy.git&quot;, tag: &quot;v0.1.1&quot;}</code></pre>
+<p>Then fetch it:</p>
+<pre><code>$ mix deps.get</code></pre>
+
+<h3 id="components-import"><span class="num">1.2</span> Components</h3>
+<p>In <code>lib/my_app_web.ex</code>, in <code>html_helpers/0</code>, replace the import of the app's <code>CoreComponents</code> with:</p>
+<pre><code>use Francy</code></pre>
+<p>This imports <code>Francy.CoreComponents</code>, <code>Francy.Components</code> and <code>Francy.Layouts</code>.</p>
+
+<h3 id="styles"><span class="num">1.3</span> Styles</h3>
+<p>In <code>assets/css/app.css</code>, import Francy right after Tailwind, and delete the daisyUI and Heroicons plugins, the two themes and the LiveView variants: they are in Francy.</p>
+<pre><code>@import &quot;tailwindcss&quot; source(none);
+@import &quot;../../deps/francy/assets/css/francy.css&quot;;
+@source &quot;../css&quot;;
+@source &quot;../js&quot;;
+@source &quot;../../lib/my_app_web&quot;;</code></pre>
+<div class="box note"><strong>Note:</strong> Tailwind finds daisyUI through <code>NODE_PATH</code>, which the <code>config :tailwind</code> of a new Phoenix app already sets to <code>deps/</code>.</div>
+
+<h3 id="layout"><span class="num">1.4</span> Layout</h3>
+<p>Put the theme script in the <code>&lt;head&gt;</code> of <code>root.html.heex</code>. It applies the saved theme before the page is drawn. If the app sends a Content-Security-Policy, pass the request's nonce:</p>
+<pre><code>&lt;.theme_script nonce={@csp_nonce} /&gt;</code></pre>
+<p>Then let the app's <code>Layouts.app/1</code> pass its own parts to <code>shell/1</code>, the frame around every page:</p>
+<pre><code>def app(assigns) do
+  ~H&quot;&quot;&quot;
+  &lt;.shell flash={@flash} name=&quot;My app&quot; icon=&quot;hero-sparkles&quot;&gt;
+    &lt;:nav navigate={~p&quot;/&quot;}&gt;Home&lt;/:nav&gt;
+    &lt;:nav navigate={~p&quot;/settings&quot;}&gt;Settings&lt;/:nav&gt;
+    {render_slot(@inner_block)}
+  &lt;/.shell&gt;
+  &quot;&quot;&quot;
+end</code></pre>
+
+<h3 id="cleanup"><span class="num">1.5</span> Removing the app's own copies</h3>
+<p>Delete what Francy now provides:</p>
+<ul>
+  <li><code>lib/my_app_web/components/core_components.ex</code></li>
+  <li><code>flash_group/1</code> and <code>theme_toggle/1</code> in <code>layouts.ex</code></li>
+  <li>the inline theme script in <code>root.html.heex</code></li>
+  <li><code>assets/vendor/heroicons.js</code></li>
+</ul>
+<p>Run <code>mix compile</code>: any component still defined twice is reported as a conflicting import.</p>
+
+<h2 id="configuration"><span class="num">2</span> Configuration</h2>
+<p>Francy has no configuration. What differs between apps is an attribute of <code>shell/1</code>:</p>
+<table class="wikitable">
+  <tr><th>Attribute</th><th>Default</th><th>Meaning</th></tr>
+  <tr><td><code>name</code></td><td>(required)</td><td>The app's name, at the left of the navbar</td></tr>
+  <tr><td><code>icon</code></td><td>none</td><td>A Heroicon before the name, such as <code>hero-map-pin</code></td></tr>
+  <tr><td><code>home</code></td><td><code>/</code></td><td>Where the name links to</td></tr>
+  <tr><td><code>width</code></td><td><code>max-w-3xl</code></td><td>The main column's Tailwind max-width class</td></tr>
+  <tr><td><code>class</code></td><td>none</td><td>Extra classes for the navbar, such as <code>print:hidden</code></td></tr>
+  <tr><td><code>&lt;:nav navigate={...}&gt;</code></td><td>none</td><td>A link in the navbar. On phones, the theme toggle is left out when there are links.</td></tr>
+</table>
+<p>To change the colours, edit the two themes in <code>assets/css/francy.css</code>, and <code>design/francy.mjs</code> to match.</p>
+
+<h2 id="components"><span class="num">3</span> Components</h2>
+<p>Each example below is rendered by Francy itself, in the light and the dark theme, with the HEEx that makes it underneath. This page shows the main attributes only; every component documents all of its attributes in its <code>@doc</code>.</p>
+<h3 id="button"><span class="num">3.1</span> Button</h3>
+<p>A button, or a link styled as one when it has <code>navigate</code>, <code>patch</code> or <code>href</code>. <code>variant="primary"</code> marks the main action.</p>
+<div class="example">
+  <div class="preview bg-base-100 text-base-content" data-theme="light"><span class="theme-label">light</span><button class="btn btn-primary">
+  Save
+</button>
+<button class="btn btn-primary btn-soft">
+  Cancel
+</button>
+<a href="#button" data-phx-link="redirect" data-phx-link-state="push" class="btn btn-primary btn-soft">
+  A link
+</a></div>
+  <div class="preview bg-base-100 text-base-content" data-theme="dark"><span class="theme-label">dark</span><button class="btn btn-primary">
+  Save
+</button>
+<button class="btn btn-primary btn-soft">
+  Cancel
+</button>
+<a href="#button" data-phx-link="redirect" data-phx-link-state="push" class="btn btn-primary btn-soft">
+  A link
+</a></div>
+</div>
+<pre><code>&lt;.button variant=&quot;primary&quot;&gt;Save&lt;/.button&gt;
+&lt;.button&gt;Cancel&lt;/.button&gt;
+&lt;.button navigate=&quot;#button&quot;&gt;A link&lt;/.button&gt;</code></pre>
+
+<h3 id="input"><span class="num">3.2</span> Input</h3>
+<p>A labelled field. Given a form field, it takes its name, value and errors; errors show once the field has been used. <code>type</code> is any HTML input type, or <code>select</code>, <code>textarea</code> or <code>checkbox</code>.</p>
+<div class="example">
+  <div class="preview bg-base-100 text-base-content" data-theme="light"><span class="theme-label">light</span><div class="fieldset mb-2">
+  <label for="thing_name">
+    <span class="label mb-1">Name</span>
+    <input type="text" name="thing[name]" id="thing_name" value="" class="w-full input input-error" placeholder="e.g. Basil">
+  </label>
+  <p class="mt-1.5 flex gap-2 items-center text-sm text-error">
+  <span class="hero-exclamation-circle size-5"></span>
+  can&#39;t be blank
+</p>
+</div>
+<div class="fieldset mb-2">
+  <label for="thing_kind">
+    <span class="label mb-1">Kind</span>
+    <select id="thing_kind" name="thing[kind]" class="w-full select">
+      
+      <option selected value="plant">Plant</option><option value="animal">Animal</option>
+    </select>
+  </label>
+  
+</div>
+<div class="fieldset mb-2">
+  <label>
+    <span class="label mb-1">Notes</span>
+    <textarea name="notes" class="w-full textarea">
+</textarea>
+  </label>
+  
+</div>
+<div class="fieldset mb-2">
+  <label>
+    <input type="hidden" name="done" value="false">
+    <span class="label">
+      <input type="checkbox" name="done" value="true" class="checkbox checkbox-sm">Done
+    </span>
+  </label>
+  
+</div></div>
+  <div class="preview bg-base-100 text-base-content" data-theme="dark"><span class="theme-label">dark</span><div class="fieldset mb-2">
+  <label for="thing_name">
+    <span class="label mb-1">Name</span>
+    <input type="text" name="thing[name]" id="thing_name" value="" class="w-full input input-error" placeholder="e.g. Basil">
+  </label>
+  <p class="mt-1.5 flex gap-2 items-center text-sm text-error">
+  <span class="hero-exclamation-circle size-5"></span>
+  can&#39;t be blank
+</p>
+</div>
+<div class="fieldset mb-2">
+  <label for="thing_kind">
+    <span class="label mb-1">Kind</span>
+    <select id="thing_kind" name="thing[kind]" class="w-full select">
+      
+      <option selected value="plant">Plant</option><option value="animal">Animal</option>
+    </select>
+  </label>
+  
+</div>
+<div class="fieldset mb-2">
+  <label>
+    <span class="label mb-1">Notes</span>
+    <textarea name="notes" class="w-full textarea">
+</textarea>
+  </label>
+  
+</div>
+<div class="fieldset mb-2">
+  <label>
+    <input type="hidden" name="done" value="false">
+    <span class="label">
+      <input type="checkbox" name="done" value="true" class="checkbox checkbox-sm">Done
+    </span>
+  </label>
+  
+</div></div>
+</div>
+<pre><code>&lt;.input field={@form[:name]} label=&quot;Name&quot; placeholder=&quot;e.g. Basil&quot; /&gt;
+&lt;.input field={@form[:kind]} type=&quot;select&quot; label=&quot;Kind&quot; options={[Plant: &quot;plant&quot;, Animal: &quot;animal&quot;]} /&gt;
+&lt;.input name=&quot;notes&quot; type=&quot;textarea&quot; label=&quot;Notes&quot; value=&quot;&quot; /&gt;
+&lt;.input name=&quot;done&quot; type=&quot;checkbox&quot; label=&quot;Done&quot; value=&quot;false&quot; /&gt;</code></pre>
+
+<h3 id="header"><span class="num">3.3</span> Header</h3>
+<p>The title of a page, with an optional subtitle and actions on the right.</p>
+<div class="example">
+  <div class="preview bg-base-100 text-base-content" data-theme="light"><span class="theme-label">light</span><header class="flex items-center justify-between gap-6 pb-4">
+  <div>
+    <h1 class="text-lg font-semibold leading-8">
+      
+  Plants
+  
+    </h1>
+    <p class="text-sm text-base-content/70">
+      Everything that needs watering.
+    </p>
+  </div>
+  <div class="flex-none"><button class="btn btn-primary">
+  Add a plant
+</button></div>
+</header></div>
+  <div class="preview bg-base-100 text-base-content" data-theme="dark"><span class="theme-label">dark</span><header class="flex items-center justify-between gap-6 pb-4">
+  <div>
+    <h1 class="text-lg font-semibold leading-8">
+      
+  Plants
+  
+    </h1>
+    <p class="text-sm text-base-content/70">
+      Everything that needs watering.
+    </p>
+  </div>
+  <div class="flex-none"><button class="btn btn-primary">
+  Add a plant
+</button></div>
+</header></div>
+</div>
+<pre><code>&lt;.header&gt;
+  Plants
+  &lt;:subtitle&gt;Everything that needs watering.&lt;/:subtitle&gt;
+  &lt;:actions&gt;&lt;.button variant=&quot;primary&quot;&gt;Add a plant&lt;/.button&gt;&lt;/:actions&gt;
+&lt;/.header&gt;</code></pre>
+
+<h3 id="table"><span class="num">3.4</span> Table</h3>
+<p>Rows of records with labelled columns and optional actions. <code>rows</code> also takes a LiveView stream.</p>
+<div class="example">
+  <div class="preview bg-base-100 text-base-content" data-theme="light"><span class="theme-label">light</span><table class="table table-zebra">
+  <thead>
+    <tr>
+      <th>Name</th><th>Every</th>
+      <th>
+        <span class="sr-only">Actions</span>
+      </th>
+    </tr>
+  </thead>
+  <tbody id="plants">
+    <tr>
+      <td class="">
+        Basil
+      </td><td class="">
+        2 days
+      </td>
+      <td class="w-0 font-semibold">
+        <div class="flex gap-4">
+          
+            <a href="#table" data-phx-link="redirect" data-phx-link-state="push">Edit</a>
+          
+        </div>
+      </td>
+    </tr><tr>
+      <td class="">
+        Cactus
+      </td><td class="">
+        21 days
+      </td>
+      <td class="w-0 font-semibold">
+        <div class="flex gap-4">
+          
+            <a href="#table" data-phx-link="redirect" data-phx-link-state="push">Edit</a>
+          
+        </div>
+      </td>
+    </tr>
+  </tbody>
+</table></div>
+  <div class="preview bg-base-100 text-base-content" data-theme="dark"><span class="theme-label">dark</span><table class="table table-zebra">
+  <thead>
+    <tr>
+      <th>Name</th><th>Every</th>
+      <th>
+        <span class="sr-only">Actions</span>
+      </th>
+    </tr>
+  </thead>
+  <tbody id="plants">
+    <tr>
+      <td class="">
+        Basil
+      </td><td class="">
+        2 days
+      </td>
+      <td class="w-0 font-semibold">
+        <div class="flex gap-4">
+          
+            <a href="#table" data-phx-link="redirect" data-phx-link-state="push">Edit</a>
+          
+        </div>
+      </td>
+    </tr><tr>
+      <td class="">
+        Cactus
+      </td><td class="">
+        21 days
+      </td>
+      <td class="w-0 font-semibold">
+        <div class="flex gap-4">
+          
+            <a href="#table" data-phx-link="redirect" data-phx-link-state="push">Edit</a>
+          
+        </div>
+      </td>
+    </tr>
+  </tbody>
+</table></div>
+</div>
+<pre><code>&lt;.table id=&quot;plants&quot; rows={@plants}&gt;
+  &lt;:col :let={plant} label=&quot;Name&quot;&gt;{plant.name}&lt;/:col&gt;
+  &lt;:col :let={plant} label=&quot;Every&quot;&gt;{plant.days} days&lt;/:col&gt;
+  &lt;:action&gt;&lt;.link navigate=&quot;#table&quot;&gt;Edit&lt;/.link&gt;&lt;/:action&gt;
+&lt;/.table&gt;</code></pre>
+
+<h3 id="list"><span class="num">3.5</span> List</h3>
+<p>A list of titled values, for showing one record.</p>
+<div class="example">
+  <div class="preview bg-base-100 text-base-content" data-theme="light"><span class="theme-label">light</span><ul class="list">
+  <li class="list-row">
+    <div class="list-col-grow">
+      <div class="font-bold">Name</div>
+      <div>Basil</div>
+    </div>
+  </li><li class="list-row">
+    <div class="list-col-grow">
+      <div class="font-bold">Watered</div>
+      <div>Yesterday</div>
+    </div>
+  </li>
+</ul></div>
+  <div class="preview bg-base-100 text-base-content" data-theme="dark"><span class="theme-label">dark</span><ul class="list">
+  <li class="list-row">
+    <div class="list-col-grow">
+      <div class="font-bold">Name</div>
+      <div>Basil</div>
+    </div>
+  </li><li class="list-row">
+    <div class="list-col-grow">
+      <div class="font-bold">Watered</div>
+      <div>Yesterday</div>
+    </div>
+  </li>
+</ul></div>
+</div>
+<pre><code>&lt;.list&gt;
+  &lt;:item title=&quot;Name&quot;&gt;Basil&lt;/:item&gt;
+  &lt;:item title=&quot;Watered&quot;&gt;Yesterday&lt;/:item&gt;
+&lt;/.list&gt;</code></pre>
+
+<h3 id="flash"><span class="num">3.6</span> Flash</h3>
+<p>A message after an action. Pages normally show them through <code>shell/1</code>, which places them in a corner; clicking one closes it.</p>
+<div class="example">
+  <div class="preview bg-base-100 text-base-content" data-theme="light"><span class="theme-label">light</span><div id="flash-info" phx-click="[[&quot;push&quot;,{&quot;value&quot;:{&quot;key&quot;:&quot;info&quot;},&quot;event&quot;:&quot;lv:clear-flash&quot;}],[&quot;hide&quot;,{&quot;time&quot;:200,&quot;to&quot;:&quot;#flash-info&quot;,&quot;transition&quot;:[[&quot;transition-all&quot;,&quot;ease-in&quot;,&quot;duration-200&quot;],[&quot;opacity-100&quot;,&quot;translate-y-0&quot;,&quot;sm:scale-100&quot;],[&quot;opacity-0&quot;,&quot;translate-y-4&quot;,&quot;sm:translate-y-0&quot;,&quot;sm:scale-95&quot;]]}]]" role="alert" class="toast toast-top toast-end z-50">
+  <div class="alert w-80 sm:w-96 max-w-80 sm:max-w-96 text-wrap alert-info">
+    <span class="hero-information-circle size-5 shrink-0"></span>
+    
+    <div>
+      
+      <p>Saved.</p>
+    </div>
+    <div class="flex-1"></div>
+    <button type="button" class="group self-start cursor-pointer" aria-label="close">
+      <span class="hero-x-mark size-5 opacity-40 group-hover:opacity-70"></span>
+    </button>
+  </div>
+</div>
+<div id="flash-error-2" phx-click="[[&quot;push&quot;,{&quot;value&quot;:{&quot;key&quot;:&quot;error&quot;},&quot;event&quot;:&quot;lv:clear-flash&quot;}],[&quot;hide&quot;,{&quot;time&quot;:200,&quot;to&quot;:&quot;#flash-error-2&quot;,&quot;transition&quot;:[[&quot;transition-all&quot;,&quot;ease-in&quot;,&quot;duration-200&quot;],[&quot;opacity-100&quot;,&quot;translate-y-0&quot;,&quot;sm:scale-100&quot;],[&quot;opacity-0&quot;,&quot;translate-y-4&quot;,&quot;sm:translate-y-0&quot;,&quot;sm:scale-95&quot;]]}]]" role="alert" class="toast toast-top toast-end z-50">
+  <div class="alert w-80 sm:w-96 max-w-80 sm:max-w-96 text-wrap alert-error">
+    
+    <span class="hero-exclamation-circle size-5 shrink-0"></span>
+    <div>
+      
+      <p>Could not save.</p>
+    </div>
+    <div class="flex-1"></div>
+    <button type="button" class="group self-start cursor-pointer" aria-label="close">
+      <span class="hero-x-mark size-5 opacity-40 group-hover:opacity-70"></span>
+    </button>
+  </div>
+</div></div>
+  <div class="preview bg-base-100 text-base-content" data-theme="dark"><span class="theme-label">dark</span><div id="flash-info" phx-click="[[&quot;push&quot;,{&quot;value&quot;:{&quot;key&quot;:&quot;info&quot;},&quot;event&quot;:&quot;lv:clear-flash&quot;}],[&quot;hide&quot;,{&quot;time&quot;:200,&quot;to&quot;:&quot;#flash-info&quot;,&quot;transition&quot;:[[&quot;transition-all&quot;,&quot;ease-in&quot;,&quot;duration-200&quot;],[&quot;opacity-100&quot;,&quot;translate-y-0&quot;,&quot;sm:scale-100&quot;],[&quot;opacity-0&quot;,&quot;translate-y-4&quot;,&quot;sm:translate-y-0&quot;,&quot;sm:scale-95&quot;]]}]]" role="alert" class="toast toast-top toast-end z-50">
+  <div class="alert w-80 sm:w-96 max-w-80 sm:max-w-96 text-wrap alert-info">
+    <span class="hero-information-circle size-5 shrink-0"></span>
+    
+    <div>
+      
+      <p>Saved.</p>
+    </div>
+    <div class="flex-1"></div>
+    <button type="button" class="group self-start cursor-pointer" aria-label="close">
+      <span class="hero-x-mark size-5 opacity-40 group-hover:opacity-70"></span>
+    </button>
+  </div>
+</div>
+<div id="flash-error-2" phx-click="[[&quot;push&quot;,{&quot;value&quot;:{&quot;key&quot;:&quot;error&quot;},&quot;event&quot;:&quot;lv:clear-flash&quot;}],[&quot;hide&quot;,{&quot;time&quot;:200,&quot;to&quot;:&quot;#flash-error-2&quot;,&quot;transition&quot;:[[&quot;transition-all&quot;,&quot;ease-in&quot;,&quot;duration-200&quot;],[&quot;opacity-100&quot;,&quot;translate-y-0&quot;,&quot;sm:scale-100&quot;],[&quot;opacity-0&quot;,&quot;translate-y-4&quot;,&quot;sm:translate-y-0&quot;,&quot;sm:scale-95&quot;]]}]]" role="alert" class="toast toast-top toast-end z-50">
+  <div class="alert w-80 sm:w-96 max-w-80 sm:max-w-96 text-wrap alert-error">
+    
+    <span class="hero-exclamation-circle size-5 shrink-0"></span>
+    <div>
+      
+      <p>Could not save.</p>
+    </div>
+    <div class="flex-1"></div>
+    <button type="button" class="group self-start cursor-pointer" aria-label="close">
+      <span class="hero-x-mark size-5 opacity-40 group-hover:opacity-70"></span>
+    </button>
+  </div>
+</div></div>
+</div>
+<pre><code>&lt;.flash kind={:info} flash={%{&quot;info&quot; =&gt; &quot;Saved.&quot;}} /&gt;
+&lt;.flash kind={:error} flash={%{&quot;error&quot; =&gt; &quot;Could not save.&quot;}} id=&quot;flash-error-2&quot; /&gt;</code></pre>
+
+<h3 id="icon"><span class="num">3.7</span> Icon</h3>
+<p>A <a href="https://heroicons.com">Heroicon</a>: <code>hero-&lt;name&gt;</code> for outline, with <code>-solid</code>, <code>-mini</code> or <code>-micro</code> for the others. Write the whole name in the template: Tailwind only builds names it can see.</p>
+<div class="example">
+  <div class="preview bg-base-100 text-base-content" data-theme="light"><span class="theme-label">light</span><span class="hero-sun size-6"></span>
+<span class="hero-moon-solid size-6"></span>
+<span class="hero-heart-mini size-5 text-error"></span></div>
+  <div class="preview bg-base-100 text-base-content" data-theme="dark"><span class="theme-label">dark</span><span class="hero-sun size-6"></span>
+<span class="hero-moon-solid size-6"></span>
+<span class="hero-heart-mini size-5 text-error"></span></div>
+</div>
+<pre><code>&lt;.icon name=&quot;hero-sun&quot; class=&quot;size-6&quot; /&gt;
+&lt;.icon name=&quot;hero-moon-solid&quot; class=&quot;size-6&quot; /&gt;
+&lt;.icon name=&quot;hero-heart-mini&quot; class=&quot;size-5 text-error&quot; /&gt;</code></pre>
+
+<h3 id="thumb"><span class="num">3.8</span> Thumbnail</h3>
+<p>A square picture, or a placeholder icon when there is none.</p>
+<div class="example">
+  <div class="preview bg-base-100 text-base-content" data-theme="light"><span class="theme-label">light</span><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0IDQiPjxyZWN0IHdpZHRoPSI0IiBoZWlnaHQ9IjQiIGZpbGw9IiM0NjZFQTAiLz48cmVjdCB4PSIxIiB5PSIxLjQiIHdpZHRoPSIyIiBoZWlnaHQ9IjEuMiIgZmlsbD0iI0YwQjQzQyIvPjwvc3ZnPg==" alt="" loading="lazy" class="rounded-box object-cover bg-base-300 size-14">
+
+
+<div class="rounded-box bg-base-300 grid place-items-center opacity-50 size-14" aria-hidden="true">
+  <span class="hero-photo size-6"></span>
+</div>
+
+<div class="rounded-box bg-base-300 grid place-items-center opacity-50 size-20" aria-hidden="true">
+  <span class="hero-cube size-6"></span>
+</div></div>
+  <div class="preview bg-base-100 text-base-content" data-theme="dark"><span class="theme-label">dark</span><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0IDQiPjxyZWN0IHdpZHRoPSI0IiBoZWlnaHQ9IjQiIGZpbGw9IiM0NjZFQTAiLz48cmVjdCB4PSIxIiB5PSIxLjQiIHdpZHRoPSIyIiBoZWlnaHQ9IjEuMiIgZmlsbD0iI0YwQjQzQyIvPjwvc3ZnPg==" alt="" loading="lazy" class="rounded-box object-cover bg-base-300 size-14">
+
+
+<div class="rounded-box bg-base-300 grid place-items-center opacity-50 size-14" aria-hidden="true">
+  <span class="hero-photo size-6"></span>
+</div>
+
+<div class="rounded-box bg-base-300 grid place-items-center opacity-50 size-20" aria-hidden="true">
+  <span class="hero-cube size-6"></span>
+</div></div>
+</div>
+<pre><code>&lt;.thumb src={@picture} /&gt;
+&lt;.thumb src={nil} /&gt;
+&lt;.thumb src={nil} icon=&quot;hero-cube&quot; class=&quot;size-20&quot; /&gt;</code></pre>
+
+<h3 id="breadcrumb"><span class="num">3.9</span> Breadcrumb</h3>
+<p>A trail of links from the top down. A crumb without <code>navigate</code> is plain text.</p>
+<div class="example">
+  <div class="preview bg-base-100 text-base-content" data-theme="light"><span class="theme-label">light</span><div id="breadcrumb" class="breadcrumbs text-sm">
+  <ul>
+    <li>
+      <a href="#breadcrumb" data-phx-link="redirect" data-phx-link-state="push">Locations</a>
+      
+    </li><li>
+      <a href="#breadcrumb" data-phx-link="redirect" data-phx-link-state="push">House</a>
+      
+    </li><li>
+      
+      <span>Garage</span>
+    </li>
+  </ul>
+</div></div>
+  <div class="preview bg-base-100 text-base-content" data-theme="dark"><span class="theme-label">dark</span><div id="breadcrumb" class="breadcrumbs text-sm">
+  <ul>
+    <li>
+      <a href="#breadcrumb" data-phx-link="redirect" data-phx-link-state="push">Locations</a>
+      
+    </li><li>
+      <a href="#breadcrumb" data-phx-link="redirect" data-phx-link-state="push">House</a>
+      
+    </li><li>
+      
+      <span>Garage</span>
+    </li>
+  </ul>
+</div></div>
+</div>
+<pre><code>&lt;.breadcrumb&gt;
+  &lt;:crumb navigate=&quot;#breadcrumb&quot;&gt;Locations&lt;/:crumb&gt;
+  &lt;:crumb navigate=&quot;#breadcrumb&quot;&gt;House&lt;/:crumb&gt;
+  &lt;:crumb&gt;Garage&lt;/:crumb&gt;
+&lt;/.breadcrumb&gt;</code></pre>
+
+<h3 id="photo-picker"><span class="num">3.10</span> Photo picker</h3>
+<p>Picks photos for a LiveView upload (<code>allow_upload/3</code>), with previews, progress and an error message per file. The ✕ on a preview sends <code>cancel-upload</code> with the entry's <code>ref</code>. <code>upload_error/2</code> turns an upload error into text with the upload's own limits, such as <em>Too large (20 MB at most)</em>.</p>
+<div class="example">
+  <div class="preview bg-base-100 text-base-content" data-theme="light"><span class="theme-label">light</span><div class="fieldset">
+  <span class="label mb-1">Photos (optional)</span>
+  <label for="phx-GPMW53mLBZpaxhSB" phx-drop-target="phx-GPMW53mLBZpaxhSB" class="flex cursor-pointer items-center gap-3 rounded-box border-2 border-dashed border-base-300 p-4 hover:border-primary transition-colors">
+    <span class="hero-camera size-6 opacity-60"></span>
+    <span class="text-sm opacity-70">Take or choose photos, or drop them here</span>
+    <input id="phx-GPMW53mLBZpaxhSB" type="file" name="photos" accept=".jpg,.png" data-phx-hook="Phoenix.LiveFileUpload" data-phx-upload-ref="phx-GPMW53mLBZpaxhSB" data-phx-active-refs="" data-phx-done-refs="" data-phx-preflighted-refs="" class="sr-only" multiple>
+  </label>
+  
+  
+</div></div>
+  <div class="preview bg-base-100 text-base-content" data-theme="dark"><span class="theme-label">dark</span><div class="fieldset">
+  <span class="label mb-1">Photos (optional)</span>
+  <label for="phx-GPMW53mLBZpaxhSB" phx-drop-target="phx-GPMW53mLBZpaxhSB" class="flex cursor-pointer items-center gap-3 rounded-box border-2 border-dashed border-base-300 p-4 hover:border-primary transition-colors">
+    <span class="hero-camera size-6 opacity-60"></span>
+    <span class="text-sm opacity-70">Take or choose photos, or drop them here</span>
+    <input id="phx-GPMW53mLBZpaxhSB" type="file" name="photos" accept=".jpg,.png" data-phx-hook="Phoenix.LiveFileUpload" data-phx-upload-ref="phx-GPMW53mLBZpaxhSB" data-phx-active-refs="" data-phx-done-refs="" data-phx-preflighted-refs="" class="sr-only" multiple>
+  </label>
+  
+  
+</div></div>
+</div>
+<pre><code>&lt;.photo_picker upload={@uploads.photos} /&gt;</code></pre>
+
+<h3 id="theme-toggle"><span class="num">3.11</span> Theme toggle</h3>
+<p>Switches between the system, light and dark themes. It needs <code>theme_script/1</code> in the page's <code>&lt;head&gt;</code>; <code>shell/1</code> already includes the toggle. On this page it only shows how it looks.</p>
+<div class="example">
+  <div class="preview bg-base-100 text-base-content" data-theme="light"><span class="theme-label">light</span><div class="card relative flex flex-row items-center border-2 border-base-300 bg-base-300 rounded-full">
+  <div class="absolute w-1/3 h-full rounded-full border-1 border-base-200 bg-base-100 brightness-200 left-0 [[data-theme=light]_&]:left-1/3 [[data-theme=dark]_&]:left-2/3 [[data-theme-source=system]_&]:!left-0 transition-[left]"></div>
+
+  <button type="button" class="flex p-2 cursor-pointer w-1/3" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;}]]" data-phx-theme="system" aria-label="System theme">
+    <span class="hero-computer-desktop-micro size-4 opacity-75 hover:opacity-100"></span>
+  </button><button type="button" class="flex p-2 cursor-pointer w-1/3" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;}]]" data-phx-theme="light" aria-label="Light theme">
+    <span class="hero-sun-micro size-4 opacity-75 hover:opacity-100"></span>
+  </button><button type="button" class="flex p-2 cursor-pointer w-1/3" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;}]]" data-phx-theme="dark" aria-label="Dark theme">
+    <span class="hero-moon-micro size-4 opacity-75 hover:opacity-100"></span>
+  </button>
+</div></div>
+  <div class="preview bg-base-100 text-base-content" data-theme="dark"><span class="theme-label">dark</span><div class="card relative flex flex-row items-center border-2 border-base-300 bg-base-300 rounded-full">
+  <div class="absolute w-1/3 h-full rounded-full border-1 border-base-200 bg-base-100 brightness-200 left-0 [[data-theme=light]_&]:left-1/3 [[data-theme=dark]_&]:left-2/3 [[data-theme-source=system]_&]:!left-0 transition-[left]"></div>
+
+  <button type="button" class="flex p-2 cursor-pointer w-1/3" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;}]]" data-phx-theme="system" aria-label="System theme">
+    <span class="hero-computer-desktop-micro size-4 opacity-75 hover:opacity-100"></span>
+  </button><button type="button" class="flex p-2 cursor-pointer w-1/3" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;}]]" data-phx-theme="light" aria-label="Light theme">
+    <span class="hero-sun-micro size-4 opacity-75 hover:opacity-100"></span>
+  </button><button type="button" class="flex p-2 cursor-pointer w-1/3" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;}]]" data-phx-theme="dark" aria-label="Dark theme">
+    <span class="hero-moon-micro size-4 opacity-75 hover:opacity-100"></span>
+  </button>
+</div></div>
+</div>
+<pre><code>&lt;.theme_toggle /&gt;</code></pre>
+
+
+<h2 id="design"><span class="num">4</span> Design</h2>
+<p><code>design/francy.penpot</code> is the kit as a <a href="https://penpot.app">Penpot</a> file: every component in both themes, and the colours, type, icons, spacing and radius, also saved as library colours and typographies. Open it with <em>Projects › Import</em>.</p>
+<p>It is drawn by code (<code>design/francy.mjs</code>, with <a href="https://www.npmjs.com/package/@penpot/library">@penpot/library</a>), which an app's own design script can use too, so its screens are made of the same parts as its pages:</p>
+<pre><code>import * as penpot from &quot;@penpot/library&quot;;
+import { createKit } from &quot;../deps/francy/design/francy.mjs&quot;;
+
+const kit = createKit(penpot, { iconsDir: &quot;../deps/heroicons/optimized/24/outline&quot; });
+kit.ctx.addFile({ name: &quot;My app&quot; });
+kit.addLibrary();</code></pre>
+<p>To rebuild the file:</p>
+<pre><code>$ mix deps.get
+$ cd design
+$ npm install
+$ npm run build</code></pre>
+
+<h2 id="development"><span class="num">5</span> Development</h2>
+<pre><code>$ git clone https://github.com/andimon/francy.git
+$ cd francy
+$ mix deps.get
+$ mix precommit        # warnings as errors, format, credo --strict, tests
+$ mix run site/build.exs   # rebuilds this page in docs/</code></pre>
+<p>A change to Francy reaches every app that moves to its new tag. Tag fixes as <code>v0.1.x</code>, and changes that need an app to change too as <code>v0.x.0</code>.</p>
+<div class="box tip"><strong>Tip:</strong> To try a change in an app before tagging, point the app at the checkout with <code>{:francy, path: "../francy"}</code> and link it for Tailwind: <code>ln -s ../../francy deps/francy</code>. Go back to the tag before committing the app.</div>
+
+<h2 id="troubleshooting"><span class="num">6</span> Troubleshooting</h2>
+<h3 id="icons-missing"><span class="num">6.1</span> An icon is blank</h3>
+<p>Tailwind only builds the classes it can read in the source. Write the whole icon name in the template, such as <code>"hero-moon-micro"</code>, never one built with interpolation like <code>"hero-#{name}"</code>. Names passed as attributes, like <code>icon="hero-cube"</code>, are fine.</p>
+<h3 id="cannot-resolve"><span class="num">6.2</span> Tailwind: Can't resolve francy.css</h3>
+<p>Tailwind reads Francy from <code>deps/francy</code>. A path dependency is not copied there, so link it: <code>ln -s ../../francy deps/francy</code>.</p>
+<h3 id="sha256"><span class="num">6.3</span> mix deps.get: mismatched algorithms</h3>
+<p><code>fatal: mismatched algorithms: client sha1; server sha256</code> means the repository was created with the SHA-256 object format, which Mix cannot fetch. Use a SHA-1 repository (the default on GitHub).</p>
+
+<h2 id="see-also"><span class="num">7</span> See also</h2>
+<ul>
+  <li><a href="https://github.com/andimon/francy">Source code</a> on GitHub</li>
+  <li><a href="https://hexdocs.pm/phoenix_live_view/Phoenix.Component.html">Phoenix.Component</a>: function components, attributes and slots</li>
+  <li><a href="https://daisyui.com/components/">daisyUI components</a> and <a href="https://daisyui.com/docs/themes/">themes</a></li>
+  <li><a href="https://heroicons.com">Heroicons</a></li>
+  <li><a href="https://tailwindcss.com/docs">Tailwind CSS</a></li>
+</ul>
+</main>
+<footer class="foot">Francy is released under the <a href="https://github.com/andimon/francy/blob/master/LICENSE">MIT license</a>. This page is generated by <code>site/build.exs</code>.</footer>
+</body>
+</html>

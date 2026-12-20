@@ -29,28 +29,26 @@ defmodule Francy.Layouts do
   On phones the theme toggle is left out when there are nav links, so the
   links keep their room; the theme then follows the system setting.
   """
-  attr(:flash, :map, required: true, doc: "the map of flash messages")
-  attr(:name, :string, required: true, doc: "the app's name, shown at the left of the navbar")
+  attr :flash, :map, required: true, doc: "the map of flash messages"
+  attr :name, :string, required: true, doc: "the app's name, shown at the left of the navbar"
 
-  attr(:icon, :string,
+  attr :icon, :string,
     default: nil,
     doc: "a Heroicon shown before the name, such as `hero-map-pin`"
-  )
 
-  attr(:home, :string, default: "/", doc: "where the name links to")
+  attr :home, :string, default: "/", doc: "where the name links to"
 
-  attr(:width, :string,
+  attr :width, :string,
     default: "max-w-3xl",
     doc: "the main column's Tailwind max-width class"
-  )
 
-  attr(:class, :any, default: nil, doc: "extra classes for the navbar, such as `print:hidden`")
+  attr :class, :any, default: nil, doc: "extra classes for the navbar, such as `print:hidden`"
 
   slot :nav, doc: "a link in the navbar" do
-    attr(:navigate, :string, required: true)
+    attr :navigate, :string, required: true
   end
 
-  slot(:inner_block, required: true)
+  slot :inner_block, required: true
 
   def shell(assigns) do
     ~H"""
@@ -82,8 +80,8 @@ defmodule Francy.Layouts do
   @doc """
   The flash messages, plus the notices shown while the connection is lost.
   """
-  attr(:flash, :map, required: true, doc: "the map of flash messages")
-  attr(:id, :string, default: "flash-group", doc: "the optional id of flash container")
+  attr :flash, :map, required: true, doc: "the map of flash messages"
+  attr :id, :string, default: "flash-group", doc: "the optional id of flash container"
 
   def flash_group(assigns) do
     ~H"""
@@ -158,7 +156,7 @@ defmodule Francy.Layouts do
   the wrong colours. Goes in the `<head>` of the root layout. Pass the
   Content-Security-Policy nonce of the request.
   """
-  attr(:nonce, :string, required: true)
+  attr :nonce, :string, required: true
 
   def theme_script(assigns) do
     ~H"""

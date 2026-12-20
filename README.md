@@ -1,5 +1,7 @@
 # Francy
 
+**Documentation and live examples: https://andimon.github.io/francy/**
+
 The shared Phoenix UI of the Pi apps (whereabouts, tend, pi_todo, meal_prep, spotify_ex): one copy of the components, the page frame, the theme and the Penpot design, instead of one in every app.
 
 A library, not an app: no endpoint, routes or data. Each app passes in what is its own (its name, icon and links) and keeps its own pages.
@@ -18,7 +20,7 @@ Heroicons and daisyUI are dependencies of Francy, so their versions are set here
 
 ```elixir
 # mix.exs (remove the app's own :heroicons and :daisyui)
-{:francy, git: "https://github.com/andimon/francy.git", tag: "v0.1.0"}
+{:francy, git: "https://github.com/andimon/francy.git", tag: "v0.1.1"}
 
 # lib/my_app_web.ex, in html_helpers/0 (instead of importing CoreComponents)
 use Francy
@@ -50,14 +52,14 @@ end
 
 Then delete the app's `core_components.ex`, its `flash_group/1` and `theme_toggle/1`, and `assets/vendor/heroicons.js`.
 
-The repository is private. Fetching it needs a GitHub login on the machine (`gh auth login`, which sets up git over HTTPS) or, in CI, the app's read-only deploy key: each app's workflow loads it from the `FRANCY_DEPLOY_KEY` secret.
-
 ## Changing it
 
 ```sh
 mix deps.get
 mix precommit      # warnings as errors, format, credo --strict, tests
 ```
+
+The documentation site (`docs/`, served by GitHub Pages) is generated from the components: after changing one, rebuild it with `mix run site/build.exs` and commit `docs/`. CI fails when it is out of date.
 
 A change here changes every app. Release it with a new tag (`v0.1.1` for fixes, `v0.2.0` when an app has to change too) and move each app to it in its own commit.
 

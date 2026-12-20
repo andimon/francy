@@ -1,0 +1,97 @@
+/* The documentation site: Francy's styles for the examples, and a plain,
+   wiki-like page around them. Built by site/build.exs into docs/site.css. */
+
+@import "tailwindcss" source(none);
+@import "../assets/css/francy.css";
+@source "./build.exs";
+
+/* ------------------------------------------------------------ page */
+
+body.wiki {
+  margin: 0;
+  background: #f6f9fc;
+  color: #222;
+  font: 15px/1.6 "DejaVu Sans", "Noto Sans", Arial, sans-serif;
+}
+.wiki a { color: #07b; text-decoration: none; }
+.wiki a:hover { text-decoration: underline; }
+
+.topbar {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  gap: 0.5rem 1.5rem; padding: 0.6rem 1.25rem;
+  background: #333; border-bottom: 5px solid #08c;
+}
+.topbar .brand { color: #fff; font-size: 1.3rem; font-weight: bold; }
+.topbar nav { display: flex; gap: 1.25rem; }
+.topbar nav a { color: #9cf; }
+
+.doc {
+  max-width: 62rem; margin: 1.5rem auto; padding: 1.25rem 2rem 2rem;
+  background: #fff; border: 1px solid #ccc;
+}
+.doc > h1 { font: normal 1.9rem/1.3 "DejaVu Serif", Georgia, serif; margin: 0; border-bottom: 1px solid #a2a9b1; }
+.doc > .sub { color: #54595d; font-size: 0.85rem; margin: 0.2rem 0 1rem; }
+.doc > h2 {
+  font: normal 1.5rem/1.3 "DejaVu Serif", Georgia, serif;
+  margin: 2rem 0 0.6rem; border-bottom: 1px solid #a2a9b1;
+}
+.doc > h3 { font-size: 1.1rem; font-weight: bold; margin: 1.6rem 0 0.4rem; }
+.doc > p, .doc > ul, .doc > ol { margin: 0.5rem 0; }
+.doc > ul { list-style: disc; padding-left: 1.6rem; }
+.doc .num { color: #54595d; margin-right: 0.3rem; }
+.doc h2 .num, .doc h3 .num { color: inherit; }
+
+.doc > p code, .doc > ul code, .doc li code, .doc td code, .doc .box code {
+  font-family: "DejaVu Sans Mono", monospace; font-size: 0.85em;
+  background: #ebf1f5; padding: 0 0.25em; border-radius: 2px;
+}
+.doc > pre {
+  margin: 0.6rem 0 1rem; padding: 0.7rem 1rem; overflow-x: auto;
+  background: #ebf1f5; border: 1px solid #bcd;
+  font: 0.85rem/1.5 "DejaVu Sans Mono", monospace;
+}
+
+.related, .toc { border: 1px solid #a2a9b1; background: #f8f9fa; padding: 0.5rem 1rem; font-size: 0.9rem; }
+.related { float: right; width: 15rem; margin: 0 0 1rem 1.5rem; }
+.related ul { list-style: disc; padding-left: 1.2rem; }
+.toc { display: inline-block; margin: 1rem 0; }
+.toc ol { list-style: none; padding-left: 0; margin: 0.3rem 0 0; }
+.toc ol ol { padding-left: 1.4rem; margin: 0; }
+
+.box { margin: 0.7rem 0; padding: 0.5rem 0.9rem; border: 1px solid; border-left-width: 5px; }
+.box.note { background: #eef4fb; border-color: #2a6dc0; }
+.box.tip { background: #eef8ee; border-color: #3a3; }
+.box.warning { background: #fdf3ee; border-color: #d54; }
+
+.wikitable { border-collapse: collapse; margin: 0.7rem 0; font-size: 0.92rem; }
+.wikitable th, .wikitable td { border: 1px solid #a2a9b1; padding: 0.3rem 0.6rem; text-align: left; vertical-align: top; }
+.wikitable th { background: #eaecf0; }
+
+/* Examples: Francy rendered in each theme. `transform` keeps fixed-position
+   parts (the flash messages) inside their box. */
+.example { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin: 0.7rem 0 0.4rem; }
+.preview {
+  position: relative; transform: translateZ(0); overflow: hidden;
+  min-height: 5rem; padding: 2rem 1rem 1rem; border: 1px solid #a2a9b1;
+  display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.6rem;
+}
+.preview > * { flex: 1 1 100%; }
+.preview > .btn, .preview > [class*="hero-"], .preview > img, .preview > div[aria-hidden] { flex: 0 0 auto; }
+/* Flash messages sit in a corner of the page: here, one under the other. */
+.preview .toast { position: static; transform: none; padding: 0; width: 100%; }
+.preview .toast > * { animation: none; }
+/* Inside an example, links look as they would in an app, not like the wiki's. */
+.wiki .preview a { color: inherit; }
+.wiki .preview a:hover { text-decoration: none; }
+.theme-label {
+  position: absolute; top: 0.35rem; right: 0.6rem; flex: none;
+  font: 0.7rem "DejaVu Sans Mono", monospace; opacity: 0.6;
+}
+
+.foot { max-width: 62rem; margin: 0 auto 2rem; padding: 0 2rem; color: #54595d; font-size: 0.8rem; }
+
+@media (max-width: 720px) {
+  .doc { margin: 0; border: 0; padding: 1rem; }
+  .related { float: none; width: auto; margin: 0 0 1rem; }
+  .example { grid-template-columns: 1fr; }
+}

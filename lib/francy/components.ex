@@ -15,9 +15,9 @@ defmodule Francy.Components do
       <.thumb src={~p"/photos/\#{key}/thumb"} />
       <.thumb src={nil} icon="hero-cube" />
   """
-  attr(:src, :string, default: nil, doc: "the picture's URL, or nil for the placeholder")
-  attr(:icon, :string, default: "hero-photo", doc: "the Heroicon shown when there is no picture")
-  attr(:class, :any, default: "size-14", doc: "the size, as Tailwind classes")
+  attr :src, :string, default: nil, doc: "the picture's URL, or nil for the placeholder"
+  attr :icon, :string, default: "hero-photo", doc: "the Heroicon shown when there is no picture"
+  attr :class, :any, default: "size-14", doc: "the size, as Tailwind classes"
 
   def thumb(assigns) do
     ~H"""
@@ -47,10 +47,10 @@ defmodule Francy.Components do
         <:crumb>Not put away</:crumb>
       </.breadcrumb>
   """
-  attr(:id, :string, default: "breadcrumb")
+  attr :id, :string, default: "breadcrumb"
 
   slot :crumb, required: true do
-    attr(:navigate, :string)
+    attr :navigate, :string
   end
 
   def breadcrumb(assigns) do
@@ -71,10 +71,10 @@ defmodule Francy.Components do
   file. Goes inside a form. The ✕ on a preview sends `cancel_event` with the
   entry's `ref`, for the LiveView to pass to `cancel_upload/3`.
   """
-  attr(:upload, UploadConfig, required: true)
-  attr(:label, :string, default: "Photos (optional)")
-  attr(:hint, :string, default: "Take or choose photos, or drop them here")
-  attr(:cancel_event, :string, default: "cancel-upload")
+  attr :upload, UploadConfig, required: true
+  attr :label, :string, default: "Photos (optional)"
+  attr :hint, :string, default: "Take or choose photos, or drop them here"
+  attr :cancel_event, :string, default: "cancel-upload"
 
   def photo_picker(assigns) do
     ~H"""
