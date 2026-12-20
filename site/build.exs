@@ -60,8 +60,7 @@ defmodule Francy.Site do
          <:action><.link navigate="#table">Edit</.link></:action>
        </.table>
        """, %{plants: [%{id: 1, name: "Basil", days: 2}, %{id: 2, name: "Cactus", days: 21}]}},
-      {"list", "List",
-       ~s{A list of titled values, for showing one record.},
+      {"list", "List", ~s{A list of titled values, for showing one record.},
        """
        <.list>
          <:item title="Name">Basil</:item>
@@ -81,8 +80,7 @@ defmodule Francy.Site do
        <.icon name="hero-moon-solid" class="size-6" />
        <.icon name="hero-heart-mini" class="size-5 text-error" />
        """, %{}},
-      {"thumb", "Thumbnail",
-       ~s{A square picture, or a placeholder icon when there is none.},
+      {"thumb", "Thumbnail", ~s{A square picture, or a placeholder icon when there is none.},
        """
        <.thumb src={@picture} />
        <.thumb src={nil} />
@@ -119,15 +117,32 @@ defmodule Francy.Site do
   end
 
   defp upload do
-    socket = Phoenix.LiveView.allow_upload(%Phoenix.LiveView.Socket{}, :photos, accept: ~w(.jpg .png), max_entries: 8)
-    socket.assigns.uploads.photos
+    socket =
+      Phoenix.LiveView.allow_upload(%Phoenix.LiveView.Socket{}, :photos,
+        accept: ~w(.jpg .png),
+        max_entries: 8
+      )
+
+    # A fixed ref instead of a random one, so the page only changes when Francy does.
+    %{socket.assigns.uploads.photos | ref: "photos-upload"}
   end
 
   # Compiles HEEx text the way ~H does and renders it to HTML.
   def render(heex, assigns) do
     env = __ENV__
-    quoted = TagEngine.compile(heex, file: "site", line: 1, caller: env, indentation: 0, tag_handler: Phoenix.LiveView.HTMLEngine)
-    {rendered, _binding} = Code.eval_quoted(quoted, [assigns: Map.put(assigns, :__changed__, nil)], env)
+
+    quoted =
+      TagEngine.compile(heex,
+        file: "site",
+        line: 1,
+        caller: env,
+        indentation: 0,
+        tag_handler: Phoenix.LiveView.HTMLEngine
+      )
+
+    {rendered, _binding} =
+      Code.eval_quoted(quoted, [assigns: Map.put(assigns, :__changed__, nil)], env)
+
     rendered |> Phoenix.HTML.Safe.to_iodata() |> IO.iodata_to_binary()
   end
 
@@ -151,7 +166,8 @@ defmodule Francy.Site do
     """
   end
 
-  defp note(kind, html), do: ~s(<div class="box #{String.downcase(kind)}"><strong>#{kind}:</strong> #{html}</div>)
+  defp note(kind, html),
+    do: ~s(<div class="box #{String.downcase(kind)}"><strong>#{kind}:</strong> #{html}</div>)
 
   def page do
     examples = examples()
@@ -163,7 +179,8 @@ defmodule Francy.Site do
         ~s(<li><a href="##{anchor}"><span class="num">3.#{n}</span> #{title}</a></li>)
       end)
 
-    components = examples |> Enum.with_index(1) |> Enum.map_join("\n", fn {e, n} -> example(e, n) end)
+    components =
+      examples |> Enum.with_index(1) |> Enum.map_join("\n", fn {e, n} -> example(e, n) end)
 
     """
     <!DOCTYPE html>
