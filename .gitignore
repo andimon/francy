@@ -30,3 +30,6 @@ erl_crash.dump
 
 # Language Server temporary files.
 .elixir_ls/
+
+# Design build dependencies
+/design/node_modules/
