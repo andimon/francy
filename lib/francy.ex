@@ -1,6 +1,6 @@
 defmodule Francy do
   @moduledoc """
-  The shared Phoenix UI of the Pi apps.
+  Shared Phoenix LiveView UI for several apps.
 
   `use Francy` in an app's `html_helpers/0` imports every component:
 

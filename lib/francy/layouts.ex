@@ -7,7 +7,7 @@ defmodule Francy.Layouts do
 
       def app(assigns) do
         ~H\"\"\"
-        <.shell flash={@flash} name="Whereabouts" icon="hero-map-pin">
+        <.shell flash={@flash} name="My app" icon="hero-sparkles">
           <:nav navigate={~p"/"}>Items</:nav>
           <:nav navigate={~p"/locations"}>Locations</:nav>
           {render_slot(@inner_block)}

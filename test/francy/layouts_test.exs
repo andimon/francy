@@ -8,7 +8,7 @@ defmodule Francy.LayoutsTest do
     # Act
     html =
       rendered_to_string(~H"""
-      <.shell flash={@flash} name="Whereabouts" icon="hero-map-pin" home="/start">
+      <.shell flash={@flash} name="My app" icon="hero-sparkles" home="/start">
         <:nav navigate="/">Items</:nav>
         <:nav navigate="/locations">Locations</:nav>
         <p id="content">Hello</p>
@@ -16,8 +16,8 @@ defmodule Francy.LayoutsTest do
       """)
 
     # Assert
-    assert text(html, "header a[href='/start']") == "Whereabouts"
-    assert html |> find("header .hero-map-pin") |> Enum.count() == 1
+    assert text(html, "header a[href='/start']") == "My app"
+    assert html |> find("header .hero-sparkles") |> Enum.count() == 1
     assert html |> find("nav li") |> Enum.map(&LazyHTML.text/1) == ["Items", "Locations"]
     assert html |> find("nav a[href='/locations']") |> Enum.count() == 1
     assert text(html, "main #content") == "Hello"
@@ -31,7 +31,7 @@ defmodule Francy.LayoutsTest do
     # Act
     html =
       rendered_to_string(~H"""
-      <.shell flash={@flash} name="Meal prep" width="max-w-4xl" class="print:hidden">Menu</.shell>
+      <.shell flash={@flash} name="Other app" width="max-w-4xl" class="print:hidden">Menu</.shell>
       """)
 
     # Assert

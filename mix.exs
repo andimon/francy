@@ -13,8 +13,7 @@ defmodule Francy.MixProject do
       deps: deps(),
       aliases: aliases(),
       name: "Francy",
-      description:
-        "The shared Phoenix UI of the Pi apps: components, page shell, theme and design."
+      description: "Shared Phoenix LiveView UI: components, page shell, theme and design."
     ]
   end
 

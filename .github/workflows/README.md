@@ -18,7 +18,7 @@ Only `master` is published. A pull request is checked but publishes nothing; its
 
 Checks the library the way `mix precommit` does locally:
 
-1. Installs the Erlang and Elixir in `.tool-versions`, the same as on the Raspberry Pi, so Francy keeps working there.
+1. Installs the Erlang and Elixir in `.tool-versions`: the oldest versions Francy supports, so it keeps working on them.
 2. Restores `deps/` and `_build/` from the cache. The cache key is the hash of `.tool-versions` and `mix.lock`, so it starts again whenever a version changes.
 3. `mix deps.get`, then fails on any of: a compiler warning (`mix compile --warnings-as-errors`), unformatted code (`mix format --check-formatted`), a Credo issue (`mix credo --strict`) or a failing test (`mix test`).
 
