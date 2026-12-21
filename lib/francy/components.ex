@@ -1,11 +1,12 @@
 defmodule Francy.Components do
   @moduledoc """
   Components beyond Phoenix's core set that more than one app can use:
-  thumbnails, breadcrumbs and a photo picker for LiveView uploads.
+  thumbnails, breadcrumbs, lists of rows, checkbox groups and a photo picker
+  for LiveView uploads.
   """
   use Phoenix.Component
 
-  import Francy.CoreComponents, only: [icon: 1]
+  import Francy.CoreComponents, only: [icon: 1, translate_error: 1]
 
   alias Phoenix.LiveView.UploadConfig
 
@@ -63,6 +64,79 @@ defmodule Francy.Components do
         </li>
       </ul>
     </div>
+    """
+  end
+
+  @doc """
+  A boxed list of rows, with a message in place of the rows when there are
+  none. Each row is an `<li class="list-row">` of the caller's. Works with a
+  LiveView stream too: pass `phx-update="stream"`.
+
+      <.row_list id="plants" empty="No plants yet.">
+        <li :for={plant <- @plants} id={"plant-\#{plant.id}"} class="list-row">{plant.name}</li>
+      </.row_list>
+  """
+  attr :id, :string, required: true
+  attr :empty, :string, required: true, doc: "the message shown when there are no rows"
+  attr :class, :any, default: nil
+  attr :rest, :global, include: ~w(phx-update)
+  slot :inner_block, required: true
+
+  def row_list(assigns) do
+    ~H"""
+    <ul id={@id} class={["list rounded-box bg-base-200", @class]} {@rest}>
+      <li id={"#{@id}-empty"} class="list-row hidden only:block opacity-60">{@empty}</li>
+      {render_slot(@inner_block)}
+    </ul>
+    """
+  end
+
+  @doc """
+  Checkboxes for a field that holds a list, such as weekdays or allergies.
+  Ticking none submits an empty list. Errors show once the field has been
+  used, under the id `"<id>-error"`.
+
+      <.checkbox_group id="days" field={@form[:days]} label="Days" options={[Mon: :mon, Tue: :tue]} />
+  """
+  attr :id, :string, required: true
+  attr :field, Phoenix.HTML.FormField, required: true
+  attr :label, :string, required: true
+  attr :options, :list, required: true, doc: "`{label, value}` pairs"
+  attr :class, :any, default: nil
+
+  def checkbox_group(assigns) do
+    %{field: field} = assigns
+    errors = if used_input?(field), do: Enum.map(field.errors, &translate_error/1), else: []
+
+    assigns =
+      assigns
+      |> assign(:checked, field.value |> List.wrap() |> Enum.map(&to_string/1))
+      |> assign(:errors, errors)
+
+    ~H"""
+    <fieldset id={@id} class={["fieldset", @class]}>
+      <legend class="fieldset-legend">{@label}</legend>
+      <input type="hidden" name={@field.name <> "[]"} value="" />
+      <div class="flex flex-wrap gap-4">
+        <label :for={{label, value} <- @options} class="label gap-2">
+          <input
+            type="checkbox"
+            class="checkbox checkbox-sm"
+            name={@field.name <> "[]"}
+            value={value}
+            checked={to_string(value) in @checked}
+          />
+          {label}
+        </label>
+      </div>
+      <p
+        :for={message <- @errors}
+        id={"#{@id}-error"}
+        class="mt-1.5 flex gap-2 items-center text-sm text-error"
+      >
+        <.icon name="hero-exclamation-circle" class="size-5" /> {message}
+      </p>
+    </fieldset>
     """
   end
 

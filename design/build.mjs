@@ -55,6 +55,10 @@ for (const [themeName, x] of [["light", 0], ["dark", 1880]]) {
     text(row, px + 16, ry + 16, { style: "label" });
     if (!last) kit.rect("divider", px + 8, ry + 55, w - 16, 1, { color: "base-300" });
   }, 56));
+  part("List, empty", 56, (px, py, w) => list("List / empty", px, py, w, ["No rows yet."], (row, ry) => {
+    text(row, px + 16, ry + 10, { style: "body", color: "muted" });
+  }, 40));
+  part("Checkbox group", 42, (px, py, w) => kit.checkboxGroup(px, py, w, "Days", [["Mon", false], ["Tue", false], ["Wed", false], ["Sat", true], ["Sun", true]]));
   part("Flash", 48, (px, py, w) => flash(px, py, w, "Saved."));
   part("Theme toggle", 32, (px, py) => themeToggle(px, py));
 

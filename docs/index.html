@@ -18,7 +18,7 @@
   <li><a href="https://heroicons.com">Heroicons</a></li>
   <li><a href="https://penpot.app">Penpot</a></li>
 </ul></div>
-<p><strong>Francy</strong> is a small UI library for <a href="https://www.phoenixframework.org">Phoenix</a> LiveView apps. It holds what several apps would otherwise each copy: Phoenix's core components, a page frame with a navbar and theme toggle, a few more components (thumbnail, breadcrumb, photo picker), the light and dark <a href="https://daisyui.com">daisyUI</a> themes, <a href="https://heroicons.com">Heroicons</a>, and a <a href="https://penpot.app">Penpot</a> design kit drawn from the same parts.</p>
+<p><strong>Francy</strong> is a small UI library for <a href="https://www.phoenixframework.org">Phoenix</a> LiveView apps. It holds what several apps would otherwise each copy: Phoenix's core components, a page frame with a navbar and theme toggle, a few more components (thumbnail, breadcrumb, row list, checkbox group, photo picker), the light and dark <a href="https://daisyui.com">daisyUI</a> themes, <a href="https://heroicons.com">Heroicons</a>, and a <a href="https://penpot.app">Penpot</a> design kit drawn from the same parts.</p>
 <p>It was made for personal projects, to share one UI across them. It is a library, not an app: no endpoint, routes, processes or data. Each app passes in what is its own, such as its name and links.</p>
 
 <div class="toc"><strong>Contents</strong><ol>
@@ -39,8 +39,10 @@
 <li><a href="#icon"><span class="num">3.7</span> Icon</a></li>
 <li><a href="#thumb"><span class="num">3.8</span> Thumbnail</a></li>
 <li><a href="#breadcrumb"><span class="num">3.9</span> Breadcrumb</a></li>
-<li><a href="#photo-picker"><span class="num">3.10</span> Photo picker</a></li>
-<li><a href="#theme-toggle"><span class="num">3.11</span> Theme toggle</a></li>
+<li><a href="#row-list"><span class="num">3.10</span> Row list</a></li>
+<li><a href="#checkbox-group"><span class="num">3.11</span> Checkbox group</a></li>
+<li><a href="#photo-picker"><span class="num">3.12</span> Photo picker</a></li>
+<li><a href="#theme-toggle"><span class="num">3.13</span> Theme toggle</a></li>
   </ol></li>
   <li><a href="#design"><span class="num">4</span> Design</a></li>
   <li><a href="#development"><span class="num">5</span> Development</a></li>
@@ -53,7 +55,7 @@
 
 <h3 id="dependency"><span class="num">1.1</span> Dependency</h3>
 <p>Add Francy to <code>mix.exs</code>, pinned to a release tag, and remove the app's own <code>:heroicons</code> and <code>:daisyui</code>: Francy brings both, so their versions are set in one place.</p>
-<pre><code>{:francy, git: &quot;https://github.com/andimon/francy.git&quot;, tag: &quot;v0.1.1&quot;}</code></pre>
+<pre><code>{:francy, git: &quot;https://github.com/andimon/francy.git&quot;, tag: &quot;v0.1.2&quot;}</code></pre>
 <p>Then fetch it:</p>
 <pre><code>$ mix deps.get</code></pre>
 
@@ -525,7 +527,94 @@ end</code></pre>
   &lt;:crumb&gt;Garage&lt;/:crumb&gt;
 &lt;/.breadcrumb&gt;</code></pre>
 
-<h3 id="photo-picker"><span class="num">3.10</span> Photo picker</h3>
+<h3 id="row-list"><span class="num">3.10</span> Row list</h3>
+<p>A boxed list of rows, with a message in place of the rows when there are none. The rows are the page's own <code>&lt;li class="list-row"&gt;</code>. It works with a LiveView stream too: pass <code>phx-update="stream"</code>.</p>
+<div class="example">
+  <div class="preview bg-base-100 text-base-content" data-theme="light"><span class="theme-label">light</span><ul id="plants-list" class="list rounded-box bg-base-200 ">
+  <li id="plants-list-empty" class="list-row hidden only:block opacity-60">No plants yet.</li>
+  
+  <li id="plant-1" class="list-row">Basil</li><li id="plant-2" class="list-row">Cactus</li>
+
+</ul>
+<ul id="animals-list" class="list rounded-box bg-base-200 ">
+  <li id="animals-list-empty" class="list-row hidden only:block opacity-60">No animals yet.</li>
+  
+  
+
+</ul></div>
+  <div class="preview bg-base-100 text-base-content" data-theme="dark"><span class="theme-label">dark</span><ul id="plants-list" class="list rounded-box bg-base-200 ">
+  <li id="plants-list-empty" class="list-row hidden only:block opacity-60">No plants yet.</li>
+  
+  <li id="plant-1" class="list-row">Basil</li><li id="plant-2" class="list-row">Cactus</li>
+
+</ul>
+<ul id="animals-list" class="list rounded-box bg-base-200 ">
+  <li id="animals-list-empty" class="list-row hidden only:block opacity-60">No animals yet.</li>
+  
+  
+
+</ul></div>
+</div>
+<pre><code>&lt;.row_list id=&quot;plants-list&quot; empty=&quot;No plants yet.&quot;&gt;
+  &lt;li :for={plant &lt;- @plants} id={&quot;plant-#{plant.id}&quot;} class=&quot;list-row&quot;&gt;{plant.name}&lt;/li&gt;
+&lt;/.row_list&gt;
+&lt;.row_list id=&quot;animals-list&quot; empty=&quot;No animals yet.&quot;&gt;
+  &lt;li :for={animal &lt;- []} class=&quot;list-row&quot;&gt;{animal}&lt;/li&gt;
+&lt;/.row_list&gt;</code></pre>
+
+<h3 id="checkbox-group"><span class="num">3.11</span> Checkbox group</h3>
+<p>Checkboxes for a field that holds a list, such as weekdays or allergies. Ticking none submits an empty list; errors show under the id <code>&lt;id&gt;-error</code> once the field has been used.</p>
+<div class="example">
+  <div class="preview bg-base-100 text-base-content" data-theme="light"><span class="theme-label">light</span><fieldset id="days" class="fieldset ">
+  <legend class="fieldset-legend">Days</legend>
+  <input type="hidden" name="feeding[days][]" value="">
+  <div class="flex flex-wrap gap-4">
+    <label class="label gap-2">
+      <input type="checkbox" class="checkbox checkbox-sm" name="feeding[days][]" value="mon">
+      Mon
+    </label><label class="label gap-2">
+      <input type="checkbox" class="checkbox checkbox-sm" name="feeding[days][]" value="tue">
+      Tue
+    </label><label class="label gap-2">
+      <input type="checkbox" class="checkbox checkbox-sm" name="feeding[days][]" value="wed">
+      Wed
+    </label><label class="label gap-2">
+      <input type="checkbox" class="checkbox checkbox-sm" name="feeding[days][]" value="sat" checked>
+      Sat
+    </label><label class="label gap-2">
+      <input type="checkbox" class="checkbox checkbox-sm" name="feeding[days][]" value="sun" checked>
+      Sun
+    </label>
+  </div>
+  
+</fieldset></div>
+  <div class="preview bg-base-100 text-base-content" data-theme="dark"><span class="theme-label">dark</span><fieldset id="days" class="fieldset ">
+  <legend class="fieldset-legend">Days</legend>
+  <input type="hidden" name="feeding[days][]" value="">
+  <div class="flex flex-wrap gap-4">
+    <label class="label gap-2">
+      <input type="checkbox" class="checkbox checkbox-sm" name="feeding[days][]" value="mon">
+      Mon
+    </label><label class="label gap-2">
+      <input type="checkbox" class="checkbox checkbox-sm" name="feeding[days][]" value="tue">
+      Tue
+    </label><label class="label gap-2">
+      <input type="checkbox" class="checkbox checkbox-sm" name="feeding[days][]" value="wed">
+      Wed
+    </label><label class="label gap-2">
+      <input type="checkbox" class="checkbox checkbox-sm" name="feeding[days][]" value="sat" checked>
+      Sat
+    </label><label class="label gap-2">
+      <input type="checkbox" class="checkbox checkbox-sm" name="feeding[days][]" value="sun" checked>
+      Sun
+    </label>
+  </div>
+  
+</fieldset></div>
+</div>
+<pre><code>&lt;.checkbox_group id=&quot;days&quot; field={@form[:days]} label=&quot;Days&quot; options={[Mon: :mon, Tue: :tue, Wed: :wed, Sat: :sat, Sun: :sun]} /&gt;</code></pre>
+
+<h3 id="photo-picker"><span class="num">3.12</span> Photo picker</h3>
 <p>Picks photos for a LiveView upload (<code>allow_upload/3</code>), with previews, progress and an error message per file. The ✕ on a preview sends <code>cancel-upload</code> with the entry's <code>ref</code>. <code>upload_error/2</code> turns an upload error into text with the upload's own limits, such as <em>Too large (20 MB at most)</em>.</p>
 <div class="example">
   <div class="preview bg-base-100 text-base-content" data-theme="light"><span class="theme-label">light</span><div class="fieldset">
@@ -551,7 +640,7 @@ end</code></pre>
 </div>
 <pre><code>&lt;.photo_picker upload={@uploads.photos} /&gt;</code></pre>
 
-<h3 id="theme-toggle"><span class="num">3.11</span> Theme toggle</h3>
+<h3 id="theme-toggle"><span class="num">3.13</span> Theme toggle</h3>
 <p>Switches between the system, light and dark themes. It needs <code>theme_script/1</code> in the page's <code>&lt;head&gt;</code>; <code>shell/1</code> already includes the toggle. On this page it only shows how it looks.</p>
 <div class="example">
   <div class="preview bg-base-100 text-base-content" data-theme="light"><span class="theme-label">light</span><div class="card relative flex flex-row items-center border-2 border-base-300 bg-base-300 rounded-full">

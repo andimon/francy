@@ -8,7 +8,7 @@ Shared Phoenix LiveView UI for my personal projects: components, a page frame, l
 
 - Phoenix's core components (button, input, flash, header, table, list, icon), kept in one place.
 - A page frame, `shell/1`, with a navbar, theme toggle and flash messages.
-- A thumbnail, a breadcrumb, and a photo picker for LiveView uploads.
+- A thumbnail, a breadcrumb, a list of rows with an empty message, a checkbox group, and a photo picker for LiveView uploads.
 - daisyUI light and dark themes and Heroicons, with their versions set once.
 - A Penpot design kit drawn from the same parts ([design/](design/README.md)).
 
@@ -17,7 +17,7 @@ Shared Phoenix LiveView UI for my personal projects: components, a page frame, l
 Add Francy to `mix.exs`:
 
 ```elixir
-{:francy, git: "https://github.com/andimon/francy.git", tag: "v0.1.1"}
+{:francy, git: "https://github.com/andimon/francy.git", tag: "v0.1.2"}
 ```
 
 Then `use Francy` in `html_helpers/0` and import `francy.css` in `app.css`. The [installation guide](https://andimon.github.io/francy/#installation) has every step.

@@ -45,7 +45,7 @@ const TYPE = {
 const RADIUS = { field: 4, box: 8, pill: 999 };
 
 // Heroicons shown on the Foundations page: the ones Francy itself uses.
-const ICON_NAMES = ["photo", "camera", "x-mark", "chevron-right", "chevron-down", "magnifying-glass", "computer-desktop", "sun", "moon", "check-circle", "exclamation-circle", "arrow-path"];
+const ICON_NAMES = ["photo", "camera", "x-mark", "chevron-right", "chevron-down", "magnifying-glass", "computer-desktop", "sun", "moon", "check-circle", "exclamation-circle", "arrow-path", "check"];
 
 export function createKit(penpot, { iconsDir }) {
   const ctx = penpot.createBuildContext();
@@ -296,6 +296,30 @@ export function createKit(penpot, { iconsDir }) {
     return h;
   }
 
+  // Francy.Components.checkbox_group/1: a legend, then the options in rows
+  // that wrap. `options` are [label, checked] pairs.
+  function checkboxGroup(x, y, w, label, options) {
+    let cx = x, cy = y + 22;
+    group(`Checkbox group / ${label}`, () => {
+      text(label, x, y, { style: "caption", color: "muted" });
+      for (const [name, checked] of options) {
+        const ow = 16 + 8 + measure(name, TYPE.body.size, 400);
+        if (cx > x && cx + ow > x + w) { cx = x; cy += 28; }
+        group(`Checkbox / ${name}`, () => {
+          if (checked) {
+            rect("box", cx, cy + 2, 16, 16, { color: "primary", r: 4 });
+            icon("check", cx + 2, cy + 4, 12, "primary-content");
+          } else {
+            rect("box", cx, cy + 2, 16, 16, { color: "base-100", line: "border", r: 4 });
+          }
+          text(name, cx + 24, cy, { style: "body" });
+        });
+        cx += ow + 16;
+      }
+    });
+    return cy + 20 - y;
+  }
+
   function card(name, x, y, w, h, draw) {
     group(name, () => {
       rect("card", x, y, w, h, { color: "base-200", r: RADIUS.box });
@@ -405,7 +429,7 @@ export function createKit(penpot, { iconsDir }) {
   return {
     ctx, THEMES, TYPE, RADIUS, c, setTheme, measure, fit,
     rect, text, group, board, icon,
-    navbar, themeToggle, header, input, button, badge, thumb, list, card, photoPicker, breadcrumb, flash,
+    navbar, themeToggle, header, input, button, badge, thumb, list, card, checkboxGroup, photoPicker, breadcrumb, flash,
     addLibrary, drawFoundations, write,
   };
 }

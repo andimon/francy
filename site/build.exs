@@ -95,6 +95,21 @@ defmodule Francy.Site do
          <:crumb>Garage</:crumb>
        </.breadcrumb>
        """, %{}},
+      {"row-list", "Row list",
+       ~s{A boxed list of rows, with a message in place of the rows when there are none. The rows are the page's own <code>&lt;li class="list-row"&gt;</code>. It works with a LiveView stream too: pass <code>phx-update="stream"</code>.},
+       """
+       <.row_list id="plants-list" empty="No plants yet.">
+         <li :for={plant <- @plants} id={"plant-\#{plant.id}"} class="list-row">{plant.name}</li>
+       </.row_list>
+       <.row_list id="animals-list" empty="No animals yet.">
+         <li :for={animal <- []} class="list-row">{animal}</li>
+       </.row_list>
+       """, %{plants: [%{id: 1, name: "Basil"}, %{id: 2, name: "Cactus"}]}},
+      {"checkbox-group", "Checkbox group",
+       ~s{Checkboxes for a field that holds a list, such as weekdays or allergies. Ticking none submits an empty list; errors show under the id <code>&lt;id&gt;-error</code> once the field has been used.},
+       """
+       <.checkbox_group id="days" field={@form[:days]} label="Days" options={[Mon: :mon, Tue: :tue, Wed: :wed, Sat: :sat, Sun: :sun]} />
+       """, %{form: to_form(%{"days" => ["sat", "sun"]}, as: :feeding)}},
       {"photo-picker", "Photo picker",
        ~s{Picks photos for a LiveView upload (<code>allow_upload/3</code>), with previews, progress and an error message per file. The ✕ on a preview sends <code>cancel-upload</code> with the entry's <code>ref</code>. <code>upload_error/2</code> turns an upload error into text with the upload's own limits, such as <em>Too large (20 MB at most)</em>.},
        """
@@ -203,7 +218,7 @@ defmodule Francy.Site do
       <li><a href="https://heroicons.com">Heroicons</a></li>
       <li><a href="https://penpot.app">Penpot</a></li>
     </ul></div>
-    <p><strong>Francy</strong> is a small UI library for <a href="https://www.phoenixframework.org">Phoenix</a> LiveView apps. It holds what several apps would otherwise each copy: Phoenix's core components, a page frame with a navbar and theme toggle, a few more components (thumbnail, breadcrumb, photo picker), the light and dark <a href="https://daisyui.com">daisyUI</a> themes, <a href="https://heroicons.com">Heroicons</a>, and a <a href="https://penpot.app">Penpot</a> design kit drawn from the same parts.</p>
+    <p><strong>Francy</strong> is a small UI library for <a href="https://www.phoenixframework.org">Phoenix</a> LiveView apps. It holds what several apps would otherwise each copy: Phoenix's core components, a page frame with a navbar and theme toggle, a few more components (thumbnail, breadcrumb, row list, checkbox group, photo picker), the light and dark <a href="https://daisyui.com">daisyUI</a> themes, <a href="https://heroicons.com">Heroicons</a>, and a <a href="https://penpot.app">Penpot</a> design kit drawn from the same parts.</p>
     <p>It was made for personal projects, to share one UI across them. It is a library, not an app: no endpoint, routes, processes or data. Each app passes in what is its own, such as its name and links.</p>
 
     <div class="toc"><strong>Contents</strong><ol>
@@ -228,7 +243,7 @@ defmodule Francy.Site do
 
     <h3 id="dependency"><span class="num">1.1</span> Dependency</h3>
     <p>Add Francy to <code>mix.exs</code>, pinned to a release tag, and remove the app's own <code>:heroicons</code> and <code>:daisyui</code>: Francy brings both, so their versions are set in one place.</p>
-    #{code(~s|{:francy, git: "https://github.com/andimon/francy.git", tag: "v0.1.1"}|)}
+    #{code(~s|{:francy, git: "https://github.com/andimon/francy.git", tag: "v0.1.2"}|)}
     <p>Then fetch it:</p>
     #{code("$ mix deps.get")}
 

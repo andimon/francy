@@ -59,6 +59,97 @@ defmodule Francy.ComponentsTest do
     assert html |> find("input[type=file]") |> LazyHTML.attribute("accept") == [".jpg,.jpeg,.png"]
   end
 
+  describe "row_list" do
+    test "shows the rows and hides the message when there are rows" do
+      # Arrange
+      assigns = %{plants: ["Basil", "Fern"]}
+
+      # Act
+      html =
+        rendered_to_string(~H"""
+        <.row_list id="plants" empty="No plants yet.">
+          <li :for={plant <- @plants} class="list-row">{plant}</li>
+        </.row_list>
+        """)
+
+      # Assert
+      assert html |> find("#plants > li:not(#plants-empty)") |> Enum.map(&LazyHTML.text/1) == [
+               "Basil",
+               "Fern"
+             ]
+
+      assert html |> find("#plants-empty.hidden.only\\:block") |> Enum.count() == 1
+    end
+
+    test "has the message as its only row when there are none" do
+      # Arrange
+      assigns = %{plants: []}
+
+      # Act
+      html =
+        rendered_to_string(~H"""
+        <.row_list id="plants" empty="No plants yet." phx-update="stream">
+          <li :for={plant <- @plants} class="list-row">{plant}</li>
+        </.row_list>
+        """)
+
+      # Assert
+      assert text(html, "#plants > li") == "No plants yet."
+      assert html |> find("#plants") |> LazyHTML.attribute("phx-update") == ["stream"]
+    end
+  end
+
+  describe "checkbox_group" do
+    test "ticks the values the field holds and submits an empty list when none is ticked" do
+      # Arrange
+      assigns = %{form: Phoenix.Component.to_form(%{"days" => [:sat, "sun"]}, as: :feeding)}
+
+      # Act
+      html =
+        rendered_to_string(~H"""
+        <.checkbox_group
+          id="days"
+          field={@form[:days]}
+          label="Days"
+          options={[{"Fri", :fri}, {"Sat", :sat}, {"Sun", :sun}]}
+        />
+        """)
+
+      # Assert
+      assert html |> find("input[type=checkbox][checked]") |> LazyHTML.attribute("value") == [
+               "sat",
+               "sun"
+             ]
+
+      assert html |> find("input[type=hidden]") |> LazyHTML.attribute("name") == [
+               "feeding[days][]"
+             ]
+
+      assert text(html, "#days legend") == "Days"
+    end
+
+    test "shows the field's errors once it has been used" do
+      # Arrange
+      form =
+        Phoenix.Component.to_form(%{"days" => [""]},
+          as: :feeding,
+          errors: [days: {"pick at least one day", []}],
+          action: :validate
+        )
+
+      assigns = %{form: form}
+
+      # Act
+      html =
+        rendered_to_string(~H"""
+        <.checkbox_group id="days" field={@form[:days]} label="Days" options={[{"Fri", :fri}]} />
+        """)
+
+      # Assert
+      assert text(html, "#days-error") == "pick at least one day"
+    end
+  end
+
   describe "upload_error" do
     test "names the limits of the upload" do
       # Arrange
