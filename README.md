@@ -26,6 +26,7 @@ Then `use Francy` in `html_helpers/0` and import `francy.css` in `app.css`. The 
 
 - [Guide and live examples](https://andimon.github.io/francy/): installation, configuration, every component.
 - [Design kit](design/README.md): the Penpot file and how to rebuild it.
+- [CI and publishing](.github/workflows/README.md): what the checks do and how the site is published.
 
 ## Development
 
@@ -35,7 +36,7 @@ mix precommit             # warnings as errors, format, credo --strict, tests
 mix run site/build.exs    # rebuild the guide in docs/
 ```
 
-Release changes with a new tag: `v0.1.x` for fixes, `v0.x.0` when apps have to change too.
+Pushing to `master` runs CI and publishes the guide ([how](.github/workflows/README.md)). Release changes with a new tag: `v0.1.x` for fixes, `v0.x.0` when apps have to change too.
 
 ## License
 
