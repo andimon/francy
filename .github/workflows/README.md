@@ -10,6 +10,8 @@ Francy has one workflow, [ci.yml](ci.yml), and a GitHub Pages site that GitHub p
 | Push of a `v*` tag, such as `v0.1.2` | `ci.yml` (both jobs) |
 | Pull request | `ci.yml` (both jobs) |
 
+Only `master` is published. A pull request is checked but publishes nothing; its changes reach the site when it is merged into `master`.
+
 ## The jobs in ci.yml
 
 ### test
