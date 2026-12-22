@@ -36,6 +36,8 @@ To fix it, run `mix run site/build.exs` and commit `docs/`.
 
 The site is at https://andimon.github.io/francy/. It is not published by `ci.yml`: GitHub Pages is set to **Deploy from a branch**, `master`, folder `/docs` (repository Settings → Pages). On every push to `master`, GitHub's own "pages build and deployment" run copies `docs/` to the site. It appears in the Actions tab but has no file here.
 
+The page around the examples is styled by [wikidoc](https://github.com/andimon/wikidoc), linked by its address: change it there, and the site follows without a rebuild. Only the examples' styles are here, in `site/site.css`.
+
 `docs/.nojekyll` tells Pages to serve the files as they are, without Jekyll.
 
 So publishing a change is:
