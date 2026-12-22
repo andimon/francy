@@ -5,7 +5,8 @@
 # Every example on the page is HEEx text below. It is compiled and rendered
 # with the real Francy components, and the same text is shown as its code, so
 # the page cannot drift from the library. The styles are Francy's own
-# assets/css/francy.css, built by Tailwind with the page's wiki styles.
+# assets/css/francy.css, built by Tailwind. The page around the examples is
+# styled by the shared stylesheet, https://github.com/andimon/wikidoc.
 
 defmodule Francy.Site do
   use Phoenix.Component
@@ -205,6 +206,7 @@ defmodule Francy.Site do
       <meta name="viewport" content="width=device-width, initial-scale=1">
       <title>Francy - shared Phoenix UI for small apps</title>
       <meta name="description" content="Francy: Phoenix LiveView components, a page frame, daisyUI themes and a Penpot design kit, shared across personal projects.">
+      <link rel="stylesheet" href="https://andimon.github.io/wikidoc/wiki.css">
       <link rel="stylesheet" href="site.css">
     </head>
     <body class="wiki">
